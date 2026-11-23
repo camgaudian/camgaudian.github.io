@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Cam's Christmas List</title>
+    <meta name="description" content="Cam's Christmas list for family. Check with Christine before buying anything." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1e1e1e" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+    <style>
+      :root {
+        --bg-editor: #1e1e1e;
+        --bg-sidebar: #181818;
+        --bg-titlebar: #202020;
+        --panel: #232323;
+        --panel-2: #262626;
+        --border: #2b2b2b;
+        --border-soft: #2f2f2f;
+        --text: #d4d4d4;
+        --text-dim: #a8a8a8;
+        --text-muted: #8a8a8a;
+        --accent: #5b9dff;
+        --accent-soft: rgba(91, 157, 255, 0.14);
+        --accent-line: rgba(91, 157, 255, 0.5);
+
+        /* holiday accents, pulled from the editor syntax palette */
+        --red: #f0716b;
+        --red-soft: rgba(240, 113, 107, 0.12);
+        --green: #4ec9b0;
+        --green-soft: rgba(78, 201, 176, 0.12);
+        --gold: #dcdcaa;
+
+        --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.55;
+        color: var(--text);
+        background: var(--bg-editor);
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: calc(56px + env(safe-area-inset-bottom));
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      /* ---------- Title bar ---------- */
+      .titlebar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 40px;
+        padding: 0 14px;
+        background: var(--bg-titlebar);
+        border-bottom: 1px solid var(--border);
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--text-muted);
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .traffic {
+        display: flex;
+        gap: 7px;
+        flex-shrink: 0;
+      }
+
+      .traffic i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: block;
+      }
+
+      .traffic i:nth-child(1) { background: #ff5f57; }
+      .traffic i:nth-child(2) { background: #febc2e; }
+      .traffic i:nth-child(3) { background: #28c840; }
+
+      .titlebar .file {
+        color: var(--text);
+      }
+
+      .titlebar .home {
+        margin-left: auto;
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+
+      .titlebar .home:hover {
+        color: var(--text);
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        padding: 32px 0 4px;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(28px, 7vw, 42px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      /* ---------- Christine notice ---------- */
+      .notice {
+        margin: 20px 0 0;
+        padding: 18px 20px;
+        border-radius: 12px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--red);
+      }
+
+      .notice h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        line-height: 1.3;
+      }
+
+      .notice > p {
+        margin: 0 0 12px;
+        color: var(--text-dim);
+      }
+
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .steps li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        font-size: 15px;
+        color: var(--text-dim);
+      }
+
+      .steps .n {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        margin-top: 1px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .steps strong {
+        color: var(--text);
+      }
+
+      /* ---------- Category picker ---------- */
+      .picker {
+        padding-top: 28px;
+        scroll-margin-top: 12px;
+      }
+
+      .picker-title {
+        margin: 0 0 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-dim);
+      }
+
+      .cats {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .cat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 92px;
+        padding: 12px 6px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+      }
+
+      .cat:hover {
+        border-color: var(--accent-line);
+        transform: translateY(-2px);
+      }
+
+      .cat .emoji {
+        font-size: 26px;
+        line-height: 1;
+      }
+
+      .cat .name {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .cat .count {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .cat[aria-selected="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+
+      .cat[aria-selected="true"] .count {
+        color: #8ab8ff;
+      }
+
+      .cat.is-empty {
+        opacity: 0.45;
+      }
+
+      .filter-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .filter-label {
+        flex-shrink: 0;
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        min-height: 36px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-soft);
+        background: var(--panel);
+        color: var(--text-dim);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      }
+
+      .chip:hover {
+        border-color: var(--accent-line);
+        color: var(--text);
+      }
+
+      .chip[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0c1320;
+        font-weight: 600;
+      }
+
+      /* ---------- Category panel ---------- */
+      .panel {
+        padding: 26px 0 0;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 2px;
+      }
+
+      .panel-head .emoji {
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .panel h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.01em;
+      }
+
+      .panel-sub {
+        margin: 0 0 16px;
+        color: var(--text-dim);
+        font-size: 15px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .gift {
+        display: flex;
+        flex-direction: column;
+        border-radius: 14px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        transition: border-color 0.2s ease;
+      }
+
+      .gift:hover {
+        border-color: var(--accent-line);
+      }
+
+      .gift.wide {
+        grid-column: 1 / -1;
+      }
+
+      .media {
+        display: grid;
+        place-items: center;
+        height: 190px;
+        padding: 16px;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .media {
+        position: relative;
+      }
+
+      .media img {
+        position: absolute;
+        inset: 16px;
+        width: calc(100% - 32px);
+        height: calc(100% - 32px);
+        object-fit: contain;
+      }
+
+      .media.icon {
+        background: radial-gradient(circle at 50% 40%, #2d2d2d, #212121 70%);
+        font-size: 64px;
+        line-height: 1;
+      }
+
+      .gift-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 10px;
+        padding: 16px 18px 18px;
+      }
+
+      /* wide cards with a picture sit side by side on bigger screens */
+      .gift.wide.split {
+        flex-direction: row;
+      }
+
+      .gift.wide.split .media {
+        flex: 0 0 42%;
+        height: auto;
+        min-height: 230px;
+        border-bottom: 0;
+        border-right: 1px solid var(--border);
+      }
+
+      .gift-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .gift h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .price {
+        flex-shrink: 0;
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gold);
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .price small {
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .gift p {
+        margin: 0;
+        color: var(--text-dim);
+        font-size: 15px;
+      }
+
+      .note {
+        display: flex;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--border-soft);
+        font-size: 14.5px;
+        color: var(--text);
+      }
+
+      .note::before {
+        content: "!";
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        background: var(--gold);
+        color: #1e1e1e;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 4px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 42px;
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border-soft);
+        background: #2a2a2a;
+        color: var(--text);
+        font-size: 14.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      }
+
+      .btn:hover {
+        border-color: var(--accent-line);
+        background: #303030;
+        transform: translateY(-1px);
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0c1320;
+      }
+
+      .btn.primary:hover {
+        background: #76adff;
+      }
+
+      /* store pills for gift cards */
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .pills li {
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: var(--green-soft);
+        border: 1px solid rgba(78, 201, 176, 0.3);
+        color: #9fe6d6;
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .pills li.other {
+        background: transparent;
+        border-style: dashed;
+        color: var(--text-dim);
+      }
+
+      /* gift card tiles */
+      .gc-wrap {
+        background: transparent;
+        border: 0;
+        overflow: visible;
+      }
+
+      .gc-wrap:hover {
+        border-color: transparent;
+      }
+
+      .gc-wrap .gift-body {
+        padding: 16px 2px 0;
+      }
+
+      .gc-grid {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .gc {
+        display: flex;
+        flex-direction: column;
+        aspect-ratio: 1.586 / 1;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 8px 20px rgba(0, 0, 0, 0.35);
+        transition: transform 0.18s ease;
+      }
+
+      .gc:hover {
+        transform: translateY(-3px) rotate(-0.6deg);
+      }
+
+      .gc-logo {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        padding: 10px 16%;
+        min-height: 0;
+      }
+
+      .gc-logo img {
+        width: 100%;
+        max-height: 56px;
+        object-fit: contain;
+      }
+
+      .gc-logo.tall img {
+        max-height: 64px;
+      }
+
+      .gc-band {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        background: var(--brand);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .gc-band small {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        opacity: 0.75;
+        white-space: nowrap;
+      }
+
+      .gc-other {
+        background: linear-gradient(135deg, #2b2b2b, #232323);
+        border: 1px dashed #444;
+        box-shadow: none;
+        --brand: #333;
+      }
+
+      .gc-emoji {
+        font-size: 40px;
+        line-height: 1;
+      }
+
+      /* full-bleed photos */
+      .media.cover {
+        padding: 0;
+      }
+
+      .media.cover img {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* monitor options */
+      .options {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      .option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--border-soft);
+        text-decoration: none;
+        color: var(--text);
+        transition: border-color 0.18s ease, background 0.18s ease;
+      }
+
+      .option:hover {
+        border-color: var(--accent-line);
+        background: rgba(91, 157, 255, 0.06);
+      }
+
+      .option .label {
+        display: grid;
+        gap: 1px;
+      }
+
+      .option .label strong {
+        font-size: 15.5px;
+      }
+
+      .option .label span {
+        font-size: 13.5px;
+        color: var(--text-muted);
+      }
+
+      .option .go {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-weight: 600;
+        color: var(--gold);
+        white-space: nowrap;
+      }
+
+      .option .go svg {
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
+      }
+
+      .empty {
+        margin: 6px 0 0;
+        padding: 22px;
+        border-radius: 12px;
+        border: 1px dashed var(--border-soft);
+        text-align: center;
+        color: var(--text-dim);
+      }
+
+      /* ---------- Prev / next ---------- */
+      .pager {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 26px;
+      }
+
+      .pager button {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-height: 64px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.18s ease;
+      }
+
+      .pager button:hover {
+        border-color: var(--accent-line);
+      }
+
+      .pager .next {
+        grid-column: 2;
+        text-align: right;
+        align-items: flex-end;
+      }
+
+      .pager small {
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+
+      .pager span {
+        font-weight: 600;
+      }
+
+      .footer {
+        padding: 28px 0 10px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--text-muted);
+        text-align: center;
+      }
+
+      /* ---------- Bottom reminder bar ---------- */
+      .reminder-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 9px 16px calc(9px + env(safe-area-inset-bottom));
+        background: rgba(24, 24, 24, 0.96);
+        border-top: 1px solid var(--border);
+        font-size: 13.5px;
+        color: var(--text-dim);
+        text-align: center;
+      }
+
+      .reminder-bar .bell {
+        flex-shrink: 0;
+        color: var(--red);
+      }
+
+      .reminder-bar strong {
+        color: var(--text);
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 720px) {
+        .steps {
+          grid-template-columns: 1fr;
+        }
+
+        .cats {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .gift.wide.split {
+          flex-direction: column;
+        }
+
+        .gc-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .gift.wide.split .media {
+          flex: none;
+          height: 200px;
+          min-height: 0;
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .hero {
+          padding-top: 26px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .titlebar .crumb-muted,
+        .titlebar .sep {
+          display: none;
+        }
+
+        .filter-row {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .media {
+          height: 170px;
+        }
+
+        .gc-band {
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+
+        .gc-band small {
+          display: none;
+        }
+
+        .gc-logo img {
+          max-height: 40px;
+        }
+
+        .gc-logo.tall img {
+          max-height: 48px;
+        }
+
+        .actions .btn {
+          flex: 1 1 100%;
+        }
+
+        .reminder-bar {
+          font-size: 13px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="titlebar">
+      <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>
+        <span class="crumb-muted">cameron-gaudian</span>
+        <span class="sep"> / </span>
+        <span class="file">christmas-list.md</span>
+      </span>
+      <a class="home" href="/">gaudian.dev</a>
+    </header>
+
+    <div class="wrap">
+      <section class="hero">
+        <h1>Cam's Christmas List <span aria-hidden="true">&#127876;</span></h1>
+      </section>
+
+      <section class="notice" aria-labelledby="notice-title">
+        <h2 id="notice-title">Please check with Christine before buying</h2>
+        <p>She's keeping track of what's been bought so nobody gets me the same gift twice. This page doesn't track purchases.</p>
+        <ol class="steps">
+          <li><span class="n">1</span><span><strong>Ask Christine</strong> whether the gift is already taken.</span></li>
+          <li><span class="n">2</span><span><strong>Buy it</strong> from the link here or anywhere you like.</span></li>
+          <li><span class="n">3</span><span><strong>Tell Christine</strong> right away so she can cross it off.</span></li>
+        </ol>
+      </section>
+
+      <section class="picker" id="picker" aria-label="Choose a category">
+        <p class="picker-title">Pick a category</p>
+        <div class="cats" role="tablist">
+          <button class="cat" type="button" role="tab" data-cat="gift-cards"><span class="emoji" aria-hidden="true">&#127873;</span><span class="name">Gift cards</span><span class="count"></span></button>
+          <button class="cat" type="button" role="tab" data-cat="tech"><span class="emoji" aria-hidden="true">&#128187;</span><span class="name">Tech</span><span class="count"></span></button>
+          <button class="cat" type="button" role="tab" data-cat="legos"><span class="emoji" aria-hidden="true">&#129521;</span><span class="name">Legos</span><span class="count"></span></button>
+          <button class="cat" type="button" role="tab" data-cat="project"><span class="emoji" aria-hidden="true">&#128295;</span><span class="name">Hardware project</span><span class="count"></span></button>
+          <button class="cat" type="button" role="tab" data-cat="energy"><span class="emoji" aria-hidden="true">&#9889;</span><span class="name">Energy drinks</span><span class="count"></span></button>
+          <button class="cat" type="button" role="tab" data-cat="essentials"><span class="emoji" aria-hidden="true">&#129524;</span><span class="name">Essentials</span><span class="count"></span></button>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Budget:</span>
+          <div class="chips" role="group" aria-label="Filter by budget">
+            <button class="chip" type="button" data-range="all" aria-pressed="true">Any</button>
+            <button class="chip" type="button" data-range="0-25" aria-pressed="false">Under $25</button>
+            <button class="chip" type="button" data-range="25-100" aria-pressed="false">$25–100</button>
+            <button class="chip" type="button" data-range="100-" aria-pressed="false">$100+</button>
+          </div>
+        </div>
+      </section>
+
+      <main>
+        <!-- Gift cards -->
+        <section class="panel" id="gift-cards" data-section role="tabpanel" data-label="Gift cards">
+          <div class="panel-head"><span class="emoji" aria-hidden="true">&#127873;</span><h2>Gift cards</h2></div>
+          <p class="panel-sub">These fit every budget.</p>
+          <div class="grid">
+            <article class="gift wide gc-wrap" data-min="0" data-max="100000" data-count="5">
+              <ul class="gc-grid">
+                <li class="gc" style="--brand: #d32432">
+                  <span class="gc-logo"><img src="../assets/img/christmas/logo-kwiktrip.svg" alt="" /></span>
+                  <span class="gc-band"><span>Kwik Trip</span><small>gift card</small></span>
+                </li>
+                <li class="gc" style="--brand: #111">
+                  <span class="gc-logo"><img src="../assets/img/christmas/logo-pacsun.svg" alt="" /></span>
+                  <span class="gc-band"><span>PacSun</span><small>gift card</small></span>
+                </li>
+                <li class="gc" style="--brand: #702283">
+                  <span class="gc-logo tall"><img src="../assets/img/christmas/logo-tacobell.svg" alt="" /></span>
+                  <span class="gc-band"><span>Taco Bell</span><small>gift card</small></span>
+                </li>
+                <li class="gc" style="--brand: #0053e2">
+                  <span class="gc-logo"><img src="../assets/img/christmas/logo-walmart.svg" alt="" /></span>
+                  <span class="gc-band"><span>Walmart</span><small>gift card</small></span>
+                </li>
+                <li class="gc" style="--brand: #292a33">
+                  <span class="gc-logo"><img src="../assets/img/christmas/logo-hollister.svg" alt="" /></span>
+                  <span class="gc-band"><span>Hollister</span><small>gift card</small></span>
+                </li>
+                <li class="gc gc-other">
+                  <span class="gc-logo"><span class="gc-emoji" aria-hidden="true">&#127873;</span></span>
+                  <span class="gc-band"><span>Anywhere else cool</span><small>gift card</small></span>
+                </li>
+              </ul>
+              <div class="gift-body">
+                <p><strong>Any amount is great.</strong> You can buy these online on each store's website, or grab a physical card at the store.</p>
+              </div>
+            </article>
+          </div>
+          <p class="empty" data-empty hidden>Nothing here in this price range. Try another budget or category.</p>
+        </section>
+
+        <!-- Tech -->
+        <section class="panel" id="tech" data-section role="tabpanel" data-label="Tech">
+          <div class="panel-head"><span class="emoji" aria-hidden="true">&#128187;</span><h2>Tech &amp; gadgets</h2></div>
+          <p class="panel-sub">Bigger-ticket items plus a couple of small ones.</p>
+          <div class="grid">
+            <article class="gift wide split" data-group>
+              <div class="media"><img src="../assets/img/christmas/monitor.jpg" alt="Samsung Odyssey OLED G6 monitor" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>A second monitor for my setup</h3>
+                  <span class="price">$97 to $375</span>
+                </div>
+                <p>Any of these three would be awesome. Pick whichever fits your budget.</p>
+                <ul class="options">
+                  <li data-min="97" data-max="97">
+                    <a class="option" href="https://www.amazon.com/dp/B0HFB3PSDL?th=1" target="_blank" rel="noopener">
+                      <span class="label"><strong>Same one I have now</strong><span>Samsung Essential curved, 27"</span></span>
+                      <span class="go">$97 <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </a>
+                  </li>
+                  <li data-min="150" data-max="150">
+                    <a class="option" href="https://www.amazon.com/dp/B0CQRYS74G?th=1" target="_blank" rel="noopener">
+                      <span class="label"><strong>Slight upgrade</strong><span>Samsung Odyssey curved, 32"</span></span>
+                      <span class="go">$150 <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </a>
+                  </li>
+                  <li data-min="375" data-max="375">
+                    <a class="option" href="https://www.amazon.com/dp/B0GDSC8K2H" target="_blank" rel="noopener">
+                      <span class="label"><strong>Big upgrade</strong><span>Samsung Odyssey OLED G6, 27" (pictured)</span></span>
+                      <span class="go">$375 <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="gift" data-min="254" data-max="254">
+              <div class="media"><img src="../assets/img/christmas/meta-glasses.webp" alt="Black Meta Adventurer AI glasses" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Meta AI glasses</h3>
+                  <span class="price">$254</span>
+                </div>
+                <p>The Adventurer style in black with clear lenses.</p>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.meta.com/ai-glasses/meta-glasses/adventurer-black-clear/" target="_blank" rel="noopener">View on Meta</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="gift" data-min="35" data-max="50">
+              <div class="media"><img src="../assets/img/christmas/flashlight.jpg" alt="Wurkkos TD01C flashlight" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Long-range flashlight</h3>
+                  <span class="price">~$35 to $50<small>approx.</small></span>
+                </div>
+                <p>Something like this Wurkkos TD01C, a bright flashlight that throws a beam really far.</p>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.amazon.com/dp/B0CWTYDXZX" target="_blank" rel="noopener">View on Amazon</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="gift" data-min="6" data-max="6">
+              <div class="media"><img src="../assets/img/christmas/nfc.jpg" alt="A roll of small NFC tag stickers" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>NFC tags</h3>
+                  <span class="price">$6</span>
+                </div>
+                <p>Small programmable stickers that a phone can tap to trigger things.</p>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.amazon.com/dp/B0GC4QC9C8?th=1" target="_blank" rel="noopener">View on Amazon</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="empty" data-empty hidden>Nothing here in this price range. Try another budget or category.</p>
+        </section>
+
+        <!-- Legos -->
+        <section class="panel" id="legos" data-section role="tabpanel" data-label="Legos">
+          <div class="panel-head"><span class="emoji" aria-hidden="true">&#129521;</span><h2>Legos</h2></div>
+          <p class="panel-sub">Literally any Lego set. Sets come in every price range.</p>
+          <div class="grid">
+            <article class="gift wide split" data-min="0" data-max="100000">
+              <div class="media"><img src="../assets/img/christmas/lego.webp" alt="Lego Technic McLaren P1, an example of a detailed car set" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Any Lego set</h3>
+                  <span class="price">~$20 to $200+<small>approx.</small></span>
+                </div>
+                <p>Favorites are <strong>cars</strong>, or anything <strong>intricate with a lot of pieces</strong>, like the Technic McLaren pictured. The Technic and Icons lines have lots of detailed cars, and Speed Champions are smaller, cheaper car sets.</p>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.lego.com/en-us/themes/technic" target="_blank" rel="noopener">Lego Technic</a>
+                  <a class="btn" href="https://www.lego.com/en-us/themes/icons" target="_blank" rel="noopener">Lego Icons</a>
+                  <a class="btn" href="https://www.lego.com/en-us/themes/speed-champions" target="_blank" rel="noopener">Speed Champions</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="empty" data-empty hidden>Nothing here in this price range. Try another budget or category.</p>
+        </section>
+
+        <!-- Hardware project -->
+        <section class="panel" id="project" data-section role="tabpanel" data-label="Hardware project">
+          <div class="panel-head"><span class="emoji" aria-hidden="true">&#128295;</span><h2>Kickstart my hardware project</h2></div>
+          <p class="panel-sub">I'm building a wearable that changes music with hand gestures. These two parts would get it started.</p>
+          <div class="grid">
+            <article class="gift" data-min="45" data-max="45">
+              <div class="media"><img src="../assets/img/christmas/xiao.jpg" alt="Seeed Studio XIAO nRF52840 Sense circuit board" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>XIAO nRF52840 Sense</h3>
+                  <span class="price">$45<small>with coupon</small></span>
+                </div>
+                <p>A tiny circuit board with motion sensors built in. The brains of the project.</p>
+                <div class="note">Make sure to clip the coupon on the Amazon page to get this price.</div>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.amazon.com/dp/B0DJ6PZGB7?smid=A1YP59NGBNBZUR&amp;th=1" target="_blank" rel="noopener">View on Amazon</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="gift" data-min="13" data-max="13">
+              <div class="media"><img src="../assets/img/christmas/multimeter.jpg" alt="AstroAI digital multimeter" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Digital multimeter</h3>
+                  <span class="price">$13</span>
+                </div>
+                <p>An AstroAI meter for testing and troubleshooting electronics.</p>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.amazon.com/dp/B0CLV8R7QF?smid=A2NOFZGOKNP3PJ&amp;th=1" target="_blank" rel="noopener">View on Amazon</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="empty" data-empty hidden>Nothing here in this price range. Try another budget or category.</p>
+        </section>
+
+        <!-- Energy drinks -->
+        <section class="panel" id="energy" data-section role="tabpanel" data-label="Energy drinks">
+          <div class="panel-head"><span class="emoji" aria-hidden="true">&#9889;</span><h2>Energy drinks</h2></div>
+          <p class="panel-sub">Grab a pack at Walmart, Target, GNC, or a gas station.</p>
+          <div class="grid">
+            <article class="gift" data-min="22" data-max="30">
+              <div class="media"><img src="../assets/img/christmas/bum.jpg" alt="Bum Energy cans" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Bum Energy</h3>
+                  <span class="price">~$22 to $30<small>approx. per 12-pack</small></span>
+                </div>
+                <p>For everyday drinking. Most flavors are great.</p>
+                <div class="note">No cola or watermelon flavors, please.</div>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.walmart.com/search?q=bum+energy+drink" target="_blank" rel="noopener">Find at Walmart</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="gift" data-min="20" data-max="28">
+              <div class="media"><img src="../assets/img/christmas/c4.jpg" alt="C4 Performance Energy 12-can variety pack" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>C4 Energy</h3>
+                  <span class="price">~$20 to $28<small>approx. per 12-pack</small></span>
+                </div>
+                <p>For before lifting. Any flavor.</p>
+                <div class="note">Only the 200mg caffeine kind. Check the can, the 300mg ones (like C4 Ultimate) are too much.</div>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.walmart.com/search?q=c4+energy+drink" target="_blank" rel="noopener">Find at Walmart</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="empty" data-empty hidden>Nothing here in this price range. Try another budget or category.</p>
+        </section>
+
+        <!-- Essentials -->
+        <section class="panel" id="essentials" data-section role="tabpanel" data-label="Essentials">
+          <div class="panel-head"><span class="emoji" aria-hidden="true">&#129524;</span><h2>Essentials</h2></div>
+          <p class="panel-sub">Everyday things I'll definitely use.</p>
+          <div class="grid">
+            <article class="gift wide split" data-min="25" data-max="25">
+              <div class="media" style="background: #f0eff4"><img src="../assets/img/christmas/razor.jpg" alt="Harry's Original razor blade refills" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Harry's Original razor refills</h3>
+                  <span class="price">$25</span>
+                </div>
+                <p>Make sure they say "Original". You can also find these at Walmart.</p>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.amazon.com/dp/B09SGK9FWZ?th=1" target="_blank" rel="noopener">View on Amazon</a>
+                  <a class="btn" href="https://www.walmart.com/search?q=harrys+razor+blade+refills" target="_blank" rel="noopener">Find at Walmart</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="gift" data-min="9" data-max="9">
+              <div class="media"><img src="../assets/img/christmas/toothbrush.jpg" alt="Black replacement toothbrush heads" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Replacement toothbrush heads</h3>
+                  <span class="price">$9</span>
+                </div>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.amazon.com/dp/B0D1MXLFM7?th=1" target="_blank" rel="noopener">View on Amazon</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="gift" data-min="23" data-max="23">
+              <div class="media cover" style="background: #dfdfdf"><img src="../assets/img/christmas/socks.jpg" alt="White Nike ankle socks" loading="lazy" /></div>
+              <div class="gift-body">
+                <div class="gift-top">
+                  <h3>Nike socks</h3>
+                  <span class="price">$23</span>
+                </div>
+                <p>More of the same ones. The link opens the right style and size.</p>
+                <div class="actions">
+                  <a class="btn primary" href="https://www.amazon.com/dp/B0FRCVSYLF?th=1&amp;psc=1" target="_blank" rel="noopener">View on Amazon</a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="empty" data-empty hidden>Nothing here in this price range. Try another budget or category.</p>
+        </section>
+
+        <nav class="pager" aria-label="Other categories">
+          <button class="prev" type="button" data-pager="prev"><small>&larr; Previous</small><span></span></button>
+          <button class="next" type="button" data-pager="next"><small>Next &rarr;</small><span></span></button>
+        </nav>
+      </main>
+
+      <p class="footer">prices are approximate and may change &middot; merry christmas &#127873;</p>
+    </div>
+
+    <div class="reminder-bar" role="note">
+      <svg class="bell" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span><strong>Check with Christine</strong> before buying, and tell her after.</span>
+    </div>
+
+    <script>
+      (function () {
+        var sections = Array.prototype.slice.call(document.querySelectorAll("[data-section]"));
+        var ids = sections.map(function (s) { return s.id; });
+        var cats = document.querySelectorAll("[data-cat]");
+        var chips = document.querySelectorAll("[data-range]");
+        var picker = document.getElementById("picker");
+        var prevBtn = document.querySelector('[data-pager="prev"]');
+        var nextBtn = document.querySelector('[data-pager="next"]');
+        var current = ids[0];
+
+        // ---------- One category at a time ----------
+        function show(id, scroll) {
+          if (ids.indexOf(id) === -1) id = ids[0];
+          current = id;
+          sections.forEach(function (s) {
+            s.hidden = s.id !== id;
+          });
+          cats.forEach(function (c) {
+            c.setAttribute("aria-selected", c.dataset.cat === id ? "true" : "false");
+          });
+
+          var i = ids.indexOf(id);
+          var prev = sections[i - 1];
+          var next = sections[i + 1];
+          prevBtn.hidden = !prev;
+          nextBtn.hidden = !next;
+          if (prev) prevBtn.querySelector("span").textContent = prev.dataset.label;
+          if (next) nextBtn.querySelector("span").textContent = next.dataset.label;
+
+          if (scroll && picker.getBoundingClientRect().top < 0) {
+            picker.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+
+        function go(id, scroll) {
+          if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+          show(id, scroll);
+        }
+
+        cats.forEach(function (c) {
+          c.addEventListener("click", function () {
+            go(c.dataset.cat, false);
+          });
+        });
+
+        prevBtn.addEventListener("click", function () {
+          go(ids[ids.indexOf(current) - 1], true);
+        });
+
+        nextBtn.addEventListener("click", function () {
+          go(ids[ids.indexOf(current) + 1], true);
+        });
+
+        window.addEventListener("popstate", function () {
+          show(location.hash.slice(1), false);
+        });
+
+        // ---------- Budget filter ----------
+        function inRange(el, lo, hi) {
+          return parseFloat(el.dataset.max) >= lo && parseFloat(el.dataset.min) <= hi;
+        }
+
+        function applyRange(range) {
+          var lo = 0;
+          var hi = Infinity;
+          if (range === "0-25") hi = 24.99;
+          if (range === "25-100") { lo = 25; hi = 100; }
+          if (range === "100-") lo = 100.01;
+
+          sections.forEach(function (section) {
+            var count = 0;
+            section.querySelectorAll(".gift").forEach(function (gift) {
+              var show;
+              if (gift.hasAttribute("data-group")) {
+                show = false;
+                gift.querySelectorAll("[data-min]").forEach(function (opt) {
+                  var ok = inRange(opt, lo, hi);
+                  opt.hidden = !ok;
+                  if (ok) show = true;
+                });
+              } else {
+                show = inRange(gift, lo, hi);
+              }
+              gift.hidden = !show;
+              if (show) count += parseInt(gift.dataset.count || "1", 10);
+            });
+            section.querySelector("[data-empty]").hidden = count > 0;
+            var cat = document.querySelector('[data-cat="' + section.id + '"]');
+            cat.querySelector(".count").textContent = count === 1 ? "1 idea" : count + " ideas";
+            cat.classList.toggle("is-empty", count === 0);
+          });
+        }
+
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            chips.forEach(function (c) {
+              c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+            });
+            applyRange(chip.dataset.range);
+          });
+        });
+
+        applyRange("all");
+        show(location.hash.slice(1), false);
+
+        // a shared link like /christmas#tech should land on the picker, not past it
+        if (location.hash) {
+          window.addEventListener("load", function () {
+            window.scrollTo(0, picker.offsetTop - 12);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

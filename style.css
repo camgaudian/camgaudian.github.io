@@ -711,9 +711,6 @@ kbd {
 }
 
 .spec-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   color: var(--text);
 }
 
@@ -1146,34 +1143,6 @@ kbd {
   color: var(--text-faint);
 }
 
-.branch-node.is-wip::after {
-  border: 1.5px solid var(--fn);
-  background: var(--ring);
-  animation: wip-pulse 2.4s ease-in-out infinite;
-}
-
-.branch-node.is-wip {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  padding-top: 7px;
-  padding-bottom: 7px;
-}
-
-.branch-node.is-wip .badge-progress {
-  line-height: 16px;
-}
-
-.branch-node.is-wip .branch-name {
-  width: 100%;
-}
-
-/* Keep the node aligned with the name line, not the centre of the two-line stack. */
-.branch-node.is-wip::after {
-  top: auto;
-  bottom: calc(7px + 10px - 4.5px);
-}
-
 /* Dotted continuation that fills leftover height so sibling cards stay equal. */
 .branch::after {
   content: "";
@@ -1194,16 +1163,6 @@ kbd {
 @keyframes branch-flow {
   to {
     background-position: 0 7px;
-  }
-}
-
-@keyframes wip-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 3px var(--ring), 0 0 0 3px rgba(220, 220, 170, 0);
-  }
-  50% {
-    box-shadow: 0 0 0 3px var(--ring), 0 0 0 6px rgba(220, 220, 170, 0.18);
   }
 }
 
@@ -1281,11 +1240,12 @@ kbd {
   overflow: hidden;
 }
 
-.project-modal.is-opening .project-modal-inner {
+/* Animate the dialog, not its contents: sliding the inner panel overflows the dialog and flashes a scrollbar. */
+.project-modal.is-opening {
   animation: panel-in 220ms cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
 }
 
-.project-modal.is-closing .project-modal-inner {
+.project-modal.is-closing {
   animation: panel-out 160ms ease forwards;
 }
 
@@ -1349,6 +1309,7 @@ kbd {
 }
 
 .project-shots img {
+  position: relative;
   display: block;
   width: 24%;
   height: auto;
@@ -1357,17 +1318,29 @@ kbd {
 
 .project-shots img:nth-child(2),
 .project-shots img:nth-child(3) {
-  transform: translateY(-10px);
+  top: -10px;
 }
 
 .project-shots img:first-child {
   width: 21%;
-  transform: translate(2px, -22px);
+  top: -22px;
+  left: 2px;
 }
 
 .project-shots img:last-child {
   width: 22.25%;
-  transform: translate(-7px, -22px);
+  top: -22px;
+  left: -7px;
+}
+
+.project-shots img.can-zoom {
+  cursor: zoom-in;
+}
+
+.project-shots img:fullscreen {
+  background: #1e1e1e;
+  object-fit: contain;
+  cursor: zoom-out;
 }
 
 .project-shots-nav {
@@ -1405,39 +1378,6 @@ kbd {
   font-size: 13px;
   color: var(--text-muted);
   width: 100%;
-}
-
-.badge-progress {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--fn);
-  background: rgba(220, 220, 170, 0.08);
-  border: 1px solid rgba(220, 220, 170, 0.22);
-  white-space: nowrap;
-  vertical-align: middle;
-}
-
-.badge-progress .status-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--fn);
-  box-shadow: 0 0 6px rgba(220, 220, 170, 0.7);
-}
-
-.project-modal-date .badge-progress {
-  margin-left: 8px;
-}
-
-.project-browser .badge-progress,
-.branch .badge-progress {
-  padding: 0;
-  border: none;
-  background: none;
 }
 
 /* ---- Project browser windows (Industry / Personal) ---- */
@@ -1493,11 +1433,6 @@ kbd {
   grid-template-rows: auto auto 1fr auto;
 }
 
-.project-browser .project-card h3 .badge-progress {
-  margin-left: 6px;
-  vertical-align: 3px;
-}
-
 .project-browser .project-card h3 {
   padding: 0;
   font-size: 18px;
@@ -1544,6 +1479,137 @@ kbd {
   border: 1px dashed var(--border-soft);
   font-family: var(--mono);
   font-size: 13px;
+}
+
+/* ---- Media gallery (screenshots + videos, all cropped to one shared ratio) ---- */
+.media-modal {
+  --media-ratio: 1900 / 904;
+  /* sized so the stage, caption, and thumbnails fit the viewport height together */
+  width: min(1902px, calc(100% - 32px), max(560px, calc((100dvh - 264px) * 2.1)));
+}
+
+.media-modal .project-modal-inner {
+  padding-bottom: 16px;
+}
+
+.media-head-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.media-stage {
+  aspect-ratio: var(--media-ratio);
+  background: #121212;
+  border-bottom: 1px solid var(--border);
+  touch-action: pan-y pinch-zoom;
+}
+
+.media-slide {
+  display: none;
+  height: 100%;
+  margin: 0;
+}
+
+.media-slide.is-active {
+  display: block;
+}
+
+.media-slide img,
+.media-slide video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-stage.can-zoom img {
+  cursor: zoom-in;
+}
+
+/* scale-down never enlarges, so full screen is 1:1 wherever the screen is big enough */
+.media-stage:fullscreen img,
+.media-stage:fullscreen video {
+  object-fit: scale-down;
+}
+
+.media-stage:fullscreen img {
+  cursor: zoom-out;
+}
+
+.media-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.media-modal .project-shots-btn {
+  flex: none;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.media-modal .project-shots-status {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.media-caption {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.media-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 130px));
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+}
+
+.media-thumb {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.media-thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--media-ratio);
+  margin-bottom: 6px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.media-thumb:hover img,
+.media-thumb.is-active img {
+  opacity: 1;
+}
+
+.media-thumb.is-active {
+  color: var(--text);
+}
+
+.media-thumb.is-active img {
+  border-color: var(--accent);
 }
 
 .resume-modal {
@@ -2074,6 +2140,56 @@ kbd {
   }
 }
 
+/* Lift shots: whole-pixel sizes that match the pre-sharpened files exactly, so the
+   browser draws them 1:1 instead of resampling (which blurs the small text) */
+@media (min-width: 924px) {
+  .project-shots img:nth-child(1) {
+    width: 196px;
+    height: 485px;
+  }
+
+  .project-shots img:nth-child(2) {
+    width: 220px;
+    height: 446px;
+  }
+
+  .project-shots img:nth-child(3) {
+    width: 220px;
+    height: 446px;
+  }
+
+  .project-shots img:nth-child(4) {
+    width: 206px;
+    height: 509px;
+  }
+}
+
+@media (min-width: 1240px) and (min-height: 860px) {
+  .project-modal.has-shots {
+    width: 1200px;
+  }
+
+  .project-shots img:nth-child(1) {
+    width: 264px;
+    height: 653px;
+  }
+
+  .project-shots img:nth-child(2) {
+    width: 300px;
+    height: 609px;
+  }
+
+  .project-shots img:nth-child(3) {
+    width: 300px;
+    height: 609px;
+  }
+
+  .project-shots img:nth-child(4) {
+    width: 278px;
+    height: 687px;
+  }
+}
+
 /* Lift shots: fan layout is desktop-only; on narrow screens use button nav */
 @media (max-width: 720px) {
   .project-browser {
@@ -2112,7 +2228,8 @@ kbd {
     width: auto;
     max-width: 100%;
     height: min(56vh, 460px);
-    transform: none;
+    top: 0;
+    left: 0;
   }
 
   .project-shots img.is-active {
@@ -2142,6 +2259,77 @@ kbd {
     font-family: var(--mono);
     font-size: 12px;
     color: var(--text-muted);
+  }
+}
+
+/* Media gallery on phones: swipe or use the buttons, no thumbnails */
+@media (max-width: 720px) {
+  .media-modal {
+    width: calc(100% - 24px);
+  }
+
+  .media-modal .project-modal-inner {
+    padding-bottom: 0;
+  }
+
+  .media-thumbs {
+    display: none;
+  }
+
+  .media-bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* reserve three lines so the buttons stay put between slides */
+  .media-caption {
+    order: -1;
+    flex: 0 0 100%;
+    min-height: 4.5em;
+  }
+
+  .media-modal .project-shots-btn {
+    width: 48px;
+    height: 44px;
+  }
+}
+
+/* Phones held sideways: fit the wide crop and controls on one screen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .media-modal {
+    width: min(calc(100% - 24px), calc((100dvh - 150px) * 2.1));
+  }
+
+  .media-modal .project-modal-inner {
+    padding-bottom: 0;
+  }
+
+  .media-modal .project-modal-head {
+    padding: 6px 12px;
+  }
+
+  .media-thumbs {
+    display: none;
+  }
+
+  .media-bar {
+    flex-wrap: nowrap;
+    padding: 6px 12px;
+  }
+
+  .media-caption {
+    order: 0;
+    flex: 1;
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .media-modal {
+    --media-ratio: 1040 / 904;
   }
 }
 

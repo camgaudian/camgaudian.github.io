@@ -371,7 +371,7 @@
       dialog.classList.add("is-opening");
       window.setTimeout(() => dialog.classList.remove("is-opening"), OPEN_ANIMATION_MS);
     }
-    dialog.querySelectorAll("[data-shots-gallery]").forEach((gallery) => {
+    dialog.querySelectorAll("[data-shots-gallery], [data-media-gallery]").forEach((gallery) => {
       const reset = shotsResets.get(gallery);
       if (reset) reset();
     });
@@ -402,6 +402,26 @@
       if (status) status.textContent = `${index + 1} / ${images.length}`;
     };
 
+    if (document.fullscreenEnabled) {
+      images.forEach((image) => {
+        const srcset = image.srcset;
+        const toggleFullscreen = () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else image.requestFullscreen().catch(() => {});
+        };
+        image.classList.add("can-zoom");
+        image.tabIndex = 0;
+        image.addEventListener("click", toggleFullscreen);
+        image.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") toggleFullscreen();
+        });
+        // use the full-resolution file only while enlarged, then go back to the exact-size copy
+        image.addEventListener("fullscreenchange", () => {
+          image.srcset = document.fullscreenElement === image ? "" : srcset;
+        });
+      });
+    }
+
     shotsResets.set(gallery, () => {
       index = 0;
       render();
@@ -419,6 +439,112 @@
     render();
   });
 
+  /* Media galleries: mixed screenshots and videos, one slide at a time.
+   * Portrait phones get the tighter "tall" crops; rotating swaps to the wide ones. */
+  const tallMedia = window.matchMedia("(max-width: 720px) and (orientation: portrait)");
+
+  document.querySelectorAll("[data-media-gallery]").forEach((gallery) => {
+    const dialog = gallery.closest("dialog");
+    const stage = gallery.querySelector("[data-media-stage]");
+    const slides = [...gallery.querySelectorAll("[data-media-slide]")];
+    const thumbs = [...gallery.querySelectorAll("[data-media-thumb]")];
+    const caption = gallery.querySelector("[data-media-caption]");
+    const status = gallery.querySelector("[data-media-status]");
+    let index = 0;
+
+    // Videos only download once their slide is shown.
+    const loadVideo = (video) => {
+      const src = tallMedia.matches ? video.dataset.srcTall : video.dataset.src;
+      if (video.getAttribute("src") === src) return;
+      const resumeAt = video.currentTime;
+      video.poster = src.replace(".mp4", "-poster.webp");
+      video.src = src;
+      if (resumeAt) {
+        video.addEventListener("loadedmetadata", () => (video.currentTime = resumeAt), { once: true });
+      }
+    };
+
+    const render = () => {
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle("is-active", active);
+        const video = slide.querySelector("video");
+        if (!video) return;
+        if (active) {
+          loadVideo(video);
+          if (!prefersReducedMotion.matches) video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+      thumbs.forEach((thumb, i) => {
+        thumb.classList.toggle("is-active", i === index);
+        thumb.setAttribute("aria-current", String(i === index));
+      });
+      caption.textContent = slides[index].dataset.caption;
+      status.textContent = `${index + 1} / ${slides.length}`;
+    };
+
+    const go = (next) => {
+      index = (next + slides.length) % slides.length;
+      render();
+    };
+
+    shotsResets.set(gallery, () => go(0));
+    gallery.querySelector("[data-media-prev]").addEventListener("click", () => go(index - 1));
+    gallery.querySelector("[data-media-next]").addEventListener("click", () => go(index + 1));
+    thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => go(i)));
+
+    dialog.addEventListener("keydown", (event) => {
+      if (event.target.tagName === "VIDEO") return; // arrows seek there
+      if (event.key === "ArrowLeft") go(index - 1);
+      if (event.key === "ArrowRight") go(index + 1);
+    });
+
+    // Full screen shows the media at its actual size (iPhones don't support it, but can pinch to zoom).
+    const fullscreenButton = dialog.querySelector("[data-media-fullscreen]");
+    if (document.fullscreenEnabled) {
+      const toggleFullscreen = () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else stage.requestFullscreen().catch(() => {});
+      };
+      stage.classList.add("can-zoom");
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      stage.addEventListener("click", (event) => {
+        if (event.target.tagName === "IMG") toggleFullscreen();
+      });
+    } else {
+      fullscreenButton.hidden = true;
+    }
+
+    let touchStart = null;
+    stage.addEventListener(
+      "touchstart",
+      (event) => {
+        const touch = event.touches[0];
+        const rect = stage.getBoundingClientRect();
+        // leave multi-touch (pinch) and the video scrubber alone
+        const onControls = event.target.tagName === "VIDEO" && touch.clientY > rect.bottom - 64;
+        touchStart = event.touches.length > 1 || onControls ? null : { x: touch.clientX, y: touch.clientY };
+      },
+      { passive: true }
+    );
+    stage.addEventListener("touchend", (event) => {
+      if (!touchStart) return;
+      const dx = event.changedTouches[0].clientX - touchStart.x;
+      const dy = event.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
+    });
+
+    dialog.addEventListener("close", () => {
+      slides.forEach((slide) => slide.querySelector("video")?.pause());
+    });
+    tallMedia.addEventListener("change", () => {
+      if (dialog.open) render();
+    });
+  });
+
   document.querySelectorAll("[data-modal-target]").forEach((button) => {
     button.addEventListener("click", () => {
       const dialog = document.getElementById(button.getAttribute("data-modal-target"));
@@ -429,6 +555,8 @@
 
   document.querySelectorAll(".project-modal").forEach((dialog) => {
     dialog.addEventListener("click", (event) => {
+      // backdrop clicks target the dialog itself; keyboard "clicks" on buttons report 0,0
+      if (event.target !== dialog) return;
       const rect = dialog.getBoundingClientRect();
       const inside =
         event.clientX >= rect.left &&

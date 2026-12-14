@@ -15,6 +15,10 @@ main.js           Navigation, scroll spy, modals, command palette, contact termi
 assets/
   resume.pdf      Resume shown in the resume modal
   img/            Portrait, favicon, and project screenshots
+                  (Lift phones also have resized .webp copies, named by pixel width. The two smallest of
+                  each match the sizes in style.css exactly; regenerate them all when swapping a photo)
+  dentalport/     DentalPort gallery media. Every item has a wide (1900x904) crop and a `-tall`
+                  (1040x904) crop for portrait phones; videos also need a `-poster.webp` for each
 CNAME             Custom domain for GitHub Pages
 ```
 
